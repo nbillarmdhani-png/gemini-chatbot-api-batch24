@@ -22,6 +22,37 @@ form.addEventListener('submit', async function (e) {
   // 2. Add user turn to history
   conversationHistory.push({ role: 'user', text: userMessage });
 
+  // ─── Quick Reply Rules (tanpa hit ke API) ────────────────────────────────
+  // Setiap rule punya: match(msg) → boolean, reply → string
+  const quickReplyRules = [
+    {
+      // Rule 1: Customer bilang "halo" (exact, case-insensitive)
+      match: (msg) => msg.toLowerCase().trim() === 'halo',
+      reply: 'ada yang mau di pesan?',
+    },
+    {
+      // Rule 2: Customer menyebut ingin pesan kue
+      match: (msg) => /mau\s+pesan\s+cake|pesan\s+kue|order\s+cake/i.test(msg),
+      reply: 'Boleh banget! Silahkan, mau bentuk, ukuran dan rasa apa? Boleh request yaa 😊',
+    },
+    {
+      // Rule 3: Customer menyebutkan detail pesanan (bentuk / ukuran / rasa)
+      match: (msg) => /bentuk|ukuran|rasa/i.test(msg),
+      reply: 'Okaay noted kak! Ditunggu ya, pesanannya segera kami proses 🎂',
+    },
+  ];
+
+  const matched = quickReplyRules.find((rule) => rule.match(userMessage));
+  if (matched) {
+    appendMessage('bot', matched.reply);
+    conversationHistory.push({ role: 'model', text: matched.reply });
+    setInputEnabled(true);
+    input.focus();
+    return;
+  }
+  // ─────────────────────────────────────────────────────────────────────────
+
+
   // 3. Show temporary "Thinking..." bot message
   const thinkingEl = appendMessage('bot', 'Thinking...');
   thinkingEl.classList.add('thinking');
